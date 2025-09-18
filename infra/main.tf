@@ -1,29 +1,36 @@
 terraform {
-  required_providers { azurerm = { source = "hashicorp/azurerm" version = "~> 3.0" } }
-  required_version = ">= 1.0.0"
+  required_providers {
+    azurerm = {
+      source = "hashicorp/azurerm"
+      version = "4.44.0"
+    }
+  }
 }
-provider "azurerm" { features {} }
+
+provider "azurerm" {
+  # Configuration options
+}
 
 resource "azurerm_resource_group" "rg" {
-  name     = "${var.prefix}-rg"
+  name     = "vm-01"
   location = var.location
 }
 
 resource "azurerm_virtual_network" "vnet" {
-  name                = "${var.prefix}-vnet"
+  name                = "vnet-01"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   address_space       = ["10.0.0.0/16"]
 }
 resource "azurerm_subnet" "subnet" {
-  name                 = "${var.prefix}-subnet"
+  name                 = "subnet-01"
   resource_group_name  = azurerm_resource_group.rg.name
   virtual_network_name = azurerm_virtual_network.vnet.name
   address_prefixes     = ["10.0.1.0/24"]
 }
 
 resource "azurerm_network_security_group" "nsg" {
-  name                = "${var.prefix}-nsg"
+  name                = "nsg-01"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
 
@@ -52,7 +59,7 @@ resource "azurerm_network_security_group" "nsg" {
 }
 
 resource "azurerm_public_ip" "pip" {
-  name                = "${var.prefix}-pip"
+  name                = "pip-01"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   allocation_method   = "Static"
@@ -60,7 +67,7 @@ resource "azurerm_public_ip" "pip" {
 }
 
 resource "azurerm_network_interface" "nic" {
-  name                = "${var.prefix}-nic"
+  name                = "nic-01"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
 
@@ -116,7 +123,7 @@ SETTINGS
 
   protected_settings = <<PROT
 {
-  "commandToExecute": "powershell -ExecutionPolicy Bypass -Command \"Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/Raj557180/azure-terraform-iis-demo/main/infra/scripts/install_iis.ps1' -OutFile 'C:/Windows/Temp/install_iis.ps1'; powershell -ExecutionPolicy Bypass -File C:/Windows/Temp/install_iis.ps1\""
+  "commandToExecute": "powershell -ExecutionPolicy Bypass -Command \"Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/Raj557180/azure-terraform-iis-demo/refs/heads/main/infra/secret/install_iis.ps1' -OutFile 'C:/Windows/Temp/install_iis.ps1'; powershell -ExecutionPolicy Bypass -File C:/Windows/Temp/install_iis.ps1\""
 }
 PROT
 
